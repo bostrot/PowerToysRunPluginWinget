@@ -39,13 +39,14 @@ var
 { PowerToys Run keeps the DLL open. Stop only this one process and remember how it was started. }
 procedure StopPowerToysRun();
 var
-  Service, Processes, Process: Variant;
+  Locator, Service, Processes, Process: Variant;
   CommandLine: String;
   Position, I: Integer;
 begin
   RunPath := '';
   try
-    Service := CreateOleObject('WbemScripting.SWbemLocator').ConnectServer('.', 'root\cimv2');
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\cimv2');
     Processes := Service.ExecQuery('SELECT * FROM Win32_Process WHERE Name = ''PowerToys.PowerLauncher.exe''');
     for I := 0 to Processes.Count - 1 do
     begin
