@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The .NET version of the newest PowerToys. -->
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Platforms>x64;ARM64</Platforms>
+    <PlatformTarget>$(Platform)</PlatformTarget>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <PowerToysLibs>$(PkgCommunity_PowerToys_Run_Plugin_Dependencies)/runtimes/win-$(Platform.ToLowerInvariant())/lib/net9.0/</PowerToysLibs>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="PowerToys.ManagedCommon" HintPath="$(PowerToysLibs)PowerToys.ManagedCommon.dll" Private="false" />
+    <Reference Include="PowerToys.Settings.UI.Lib" HintPath="$(PowerToysLibs)PowerToys.Settings.UI.Lib.dll" Private="false" />
+    <Reference Include="Wox.Plugin" HintPath="$(PowerToysLibs)Wox.Plugin.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
