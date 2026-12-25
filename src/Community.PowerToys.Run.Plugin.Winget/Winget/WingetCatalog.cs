@@ -24,8 +24,8 @@ namespace Community.PowerToys.Run.Plugin.Winget.Winget
                 return;
             }
 
-            PackageManager manager = WingetFactory.CreatePackageManager();
-            CreateCompositePackageCatalogOptions options = WingetFactory.CreateCompositeOptions();
+            PackageManager manager = WingetFactory.Create<PackageManager>();
+            CreateCompositePackageCatalogOptions options = WingetFactory.Create<CreateCompositePackageCatalogOptions>();
             options.Catalogs.Add(manager.GetPredefinedPackageCatalog(PredefinedPackageCatalog.OpenWindowsCatalog));
             options.CompositeSearchBehavior = CompositeSearchBehavior.RemotePackagesFromRemoteCatalogs;
 
@@ -49,7 +49,7 @@ namespace Community.PowerToys.Run.Plugin.Winget.Winget
             }
             catch (Exception) when (reused)
             {
-                // The winget server stops when it is idle or gets updated. Connect again once.
+                // The connection can break, for example when the source was updated. Connect again once.
                 Reset();
                 Connect();
                 return SearchConnected(text);
@@ -78,7 +78,7 @@ namespace Community.PowerToys.Run.Plugin.Winget.Winget
 
         private void Find(List<WingetPackage> packages, uint limit, params PackageMatchFilter[] selectors)
         {
-            FindPackagesOptions options = WingetFactory.CreateFindPackagesOptions();
+            FindPackagesOptions options = WingetFactory.Create<FindPackagesOptions>();
             options.ResultLimit = limit;
             foreach (PackageMatchFilter selector in selectors)
             {
@@ -118,7 +118,7 @@ namespace Community.PowerToys.Run.Plugin.Winget.Winget
 
         private static PackageMatchFilter Filter(PackageMatchField field, PackageFieldMatchOption option, string value)
         {
-            PackageMatchFilter filter = WingetFactory.CreateMatchFilter();
+            PackageMatchFilter filter = WingetFactory.Create<PackageMatchFilter>();
             filter.Field = field;
             filter.Option = option;
             filter.Value = value;

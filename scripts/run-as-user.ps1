@@ -1,5 +1,5 @@
-# For CI: runs a PowerShell script block text as a new normal user and shows the output.
-# CI jobs have administrator rights, PowerToys Run normally has not, and winget only answers programs without them.
+# For CI: runs a PowerShell command as a new normal user and shows the output.
+# CI jobs have administrator rights, PowerToys Run normally has not.
 # Usage: ./scripts/run-as-user.ps1 -Folder C:\check -Command 'whoami'
 param(
     [Parameter(Mandatory)] [string] $Folder,
@@ -21,8 +21,6 @@ Set-Content $script @"
 `$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
 `$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
 `$env:TEMP = `$env:TMP = "`$env:LOCALAPPDATA\Temp"
-`$env:PATH = "`$env:LOCALAPPDATA\Microsoft\WindowsApps;`$env:PATH"
-Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe
 $Command
 Set-Content '$done' `$LASTEXITCODE
 "@

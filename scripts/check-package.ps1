@@ -16,6 +16,9 @@ try {
         'Winget/Images/Winget.light.png'
         'Winget/LICENSE'
         'Winget/Microsoft.Management.Deployment.CsWinRTProjection.dll'
+        'Winget/Microsoft.Management.Deployment.InProc.dll'
+        'Winget/NOTICE.txt'
+        'Winget/WindowsPackageManager.dll'
         'Winget/plugin.json'
     )
 

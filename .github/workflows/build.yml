@@ -70,7 +70,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/get-powertoys.ps1 -Tag ${{ matrix.powertoys }}
-      - name: Load the plugin and search
+      - name: Load the plugin and search as a normal user
         shell: pwsh
         run: |
           $folder = 'C:\check'
@@ -79,8 +79,6 @@ jobs:
           dotnet build tests/LoadCheck -c Release -p:Platform=${{ matrix.platform }} -o "$folder\loadcheck"
           if ($LASTEXITCODE) { exit 1 }
           ./scripts/run-as-user.ps1 -Folder $folder -Command @"
-          winget --version
-          winget source update --name winget
           `$env:DOTNET_ROOT = '$env:DOTNET_ROOT'
           $folder\loadcheck\LoadCheck.exe $folder\PowerToys $folder\plugins --search
           "@

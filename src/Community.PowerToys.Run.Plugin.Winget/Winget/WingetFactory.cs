@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Management.Deployment;
 using WinRT;
@@ -6,51 +7,66 @@ using WinRT;
 namespace Community.PowerToys.Run.Plugin.Winget.Winget
 {
     /// <summary>
-    /// Creates the objects of the winget COM server (App Installer).
-    /// The IDs are part of the public winget interface, see
-    /// https://github.com/microsoft/winget-cli/blob/master/src/Microsoft.Management.Deployment.Projection/ClassesDefinition.cs.
+    /// Creates the objects of the official winget interface from the winget engine in the plugin folder.
+    /// The engine of App Installer runs in its own process. Talking to that needs a file next to PowerToys.PowerLauncher.exe
+    /// (or a packaged app such as Command Palette), which a plugin cannot provide.
     /// </summary>
-    internal static partial class WingetFactory
+    internal static class WingetFactory
     {
-        private const uint LocalServer = 0x4;
-        private const uint AllowLowerTrustRegistration = 0x4000000;
+        private static readonly Lazy<nint> GetFactory = new(Load);
 
-        public static PackageManager CreatePackageManager()
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int DllGetActivationFactory(nint className, out nint factory);
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate int ActivateInstance(nint factory, out nint instance);
+
+        public static T Create<T>()
         {
-            return Create<PackageManager>("C53A4F16-787E-42A4-B304-29EFFB4BF597", "B375E3B9-F2E0-5C93-87A7-B67497F7E593");
+            return Create<T>(GetFactory.Value);
         }
 
-        public static FindPackagesOptions CreateFindPackagesOptions()
+        private static nint Load()
         {
-            return Create<FindPackagesOptions>("572DED96-9C60-4526-8F92-EE7D91D38C1A", "A5270EDD-7DA7-57A3-BACE-F2593553561F");
+            string folder = Path.GetDirectoryName(typeof(WingetFactory).Assembly.Location);
+            nint library = NativeLibrary.Load(Path.Combine(folder, "Microsoft.Management.Deployment.InProc.dll"));
+            nint function = NativeLibrary.GetExport(library, nameof(DllGetActivationFactory));
+
+            // winget wants to know who calls, and keeps the downloaded source under this name.
+            var settings = Create<PackageManagerSettings>(function);
+            settings.SetCallerIdentifier("PowerToysRunPluginWinget");
+            settings.SetStateIdentifier("PowerToysRunPluginWinget");
+            return function;
         }
 
-        public static CreateCompositePackageCatalogOptions CreateCompositeOptions()
+        private static T Create<T>(nint function)
         {
-            return Create<CreateCompositePackageCatalogOptions>("526534B8-7E46-47C8-8416-B1685C327D37", "21ABAA76-089D-51C5-A745-C85EEFE70116");
-        }
-
-        public static PackageMatchFilter CreateMatchFilter()
-        {
-            return Create<PackageMatchFilter>("D02C9DAF-99DC-429C-B503-4E504E4AB000", "D981ECA3-4DE5-5AD7-967A-698C7D60FC3B");
-        }
-
-        private static T Create<T>(string clsid, string iid)
-        {
-            // The second flag is needed when PowerToys runs as administrator.
-            uint context = Environment.IsPrivilegedProcess ? LocalServer | AllowLowerTrustRegistration : LocalServer;
-            Marshal.ThrowExceptionForHR(CoCreateInstance(new Guid(clsid), 0, context, new Guid(iid), out nint instance));
+            nint factory = 0;
+            nint instance = 0;
+            nint className = MarshalString.FromManaged(typeof(T).FullName);
             try
             {
+                Marshal.ThrowExceptionForHR(Marshal.GetDelegateForFunctionPointer<DllGetActivationFactory>(function)(className, out factory));
+
+                // IActivationFactory: three methods of IUnknown, three of IInspectable, then ActivateInstance.
+                nint method = Marshal.ReadIntPtr(Marshal.ReadIntPtr(factory), 6 * IntPtr.Size);
+                Marshal.ThrowExceptionForHR(Marshal.GetDelegateForFunctionPointer<ActivateInstance>(method)(factory, out instance));
                 return MarshalGeneric<T>.FromAbi(instance);
             }
             finally
             {
-                Marshal.Release(instance);
+                MarshalString.DisposeAbi(className);
+                Release(factory);
+                Release(instance);
             }
         }
 
-        [LibraryImport("ole32.dll")]
-        private static partial int CoCreateInstance(in Guid clsid, nint outer, uint context, in Guid iid, out nint instance);
+        private static void Release(nint pointer)
+        {
+            if (pointer != 0)
+            {
+                Marshal.Release(pointer);
+            }
+        }
     }
 }

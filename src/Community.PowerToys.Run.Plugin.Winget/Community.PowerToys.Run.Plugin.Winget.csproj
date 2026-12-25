@@ -10,16 +10,17 @@
     <PlatformTarget>$(Platform)</PlatformTarget>
     <UseWPF>true</UseWPF>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <NeutralLanguage>en-US</NeutralLanguage>
-    <!-- The winget objects live in the winget server, so no native DLL and no WinMD is needed here. -->
+    <!-- Only the .NET side of the winget interface comes from ComInterop, the engine comes from InProcCom. -->
     <MicrosoftManagementDeployment-FactoryLinkage>none</MicrosoftManagementDeployment-FactoryLinkage>
     <MicrosoftManagementDeployment-OutputWinMD>false</MicrosoftManagementDeployment-OutputWinMD>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" />
+    <!-- NU1701: the package only has native DLLs but claims to be for .NET Framework (microsoft/winget-cli#4846). -->
+    <PackageReference Include="Microsoft.WindowsPackageManager.InProcCom" NoWarn="NU1701" ExcludeAssets="all" GeneratePathProperty="true" />
     <!-- Only for compiling. At runtime the plugin uses the DLLs of the installed PowerToys. -->
     <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" ExcludeAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
@@ -33,6 +34,11 @@
     <Reference Include="PowerToys.ManagedCommon" HintPath="$(PowerToysLibs)PowerToys.ManagedCommon.dll" Private="false" />
     <Reference Include="PowerToys.Settings.UI.Lib" HintPath="$(PowerToysLibs)PowerToys.Settings.UI.Lib.dll" Private="false" />
     <Reference Include="Wox.Plugin" HintPath="$(PowerToysLibs)Wox.Plugin.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(PkgMicrosoft_WindowsPackageManager_InProcCom)/runtimes/win-$(Platform.ToLowerInvariant())/native/*.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgMicrosoft_WindowsPackageManager_InProcCom)/NOTICE.txt" Visible="false" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

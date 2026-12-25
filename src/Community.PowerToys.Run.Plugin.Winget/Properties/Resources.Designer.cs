@@ -37,8 +37,6 @@ namespace Community.PowerToys.Run.Plugin.Winget.Properties {
 
         public static string error_subtitle => Manager.GetString("error_subtitle", Culture);
 
-        public static string error_admin_subtitle => Manager.GetString("error_admin_subtitle", Culture);
-
         public static string result_available => Manager.GetString("result_available", Culture);
 
         public static string result_installed => Manager.GetString("result_installed", Culture);
