@@ -8,7 +8,7 @@ Search, install, upgrade and uninstall [winget](https://github.com/microsoft/win
 | --- | --- |
 | PowerToys | 0.100 or newer |
 | Windows | 10 (2004) or 11, x64 or ARM64 |
-| winget | Comes with Windows as *App Installer*. `winget search firefox` must work in a terminal |
+| winget | Needed to install packages, not to search. Comes with Windows as *App Installer* |
 
 For an older PowerToys use version 1.3.0 of the plugin.
 
@@ -51,7 +51,8 @@ irm https://raw.githubusercontent.com/bostrot/PowerToysRunPluginWinget/main/inst
 
 ## If it does not work
 
-- *Winget is not answering*: run `winget search firefox` in a terminal. Winget asks or tells you what is missing.
+- *Winget is not answering*: check your network connection. The list of packages comes from the winget server.
+- *A package does not install*: run `winget search firefox` in a terminal. Winget asks or tells you what is missing.
 - *The plugin is not in the PowerToys settings*: check the folder from step 4 above.
 - Anything else: open an [issue](https://github.com/bostrot/PowerToysRunPluginWinget/issues) with your PowerToys version and the newest file from `%LOCALAPPDATA%\Microsoft\PowerToys\PowerToys Run\Logs`.
 
