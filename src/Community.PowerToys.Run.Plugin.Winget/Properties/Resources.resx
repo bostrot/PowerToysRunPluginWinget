@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -117,44 +117,76 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="plugin_browser" xml:space="preserve">
-    <value>the default browser</value>
-  </data>
-  <data name="plugin_description" xml:space="preserve">
-    <value>Search a winget package</value>
-  </data>
-  <data name="plugin_global_if_uri" xml:space="preserve">
-    <value>Don't include in global results on queries that are URIs</value>
-  </data>
-  <data name="plugin_in_browser" xml:space="preserve">
-    <value>In the default browser</value>
-  </data>
-  <data name="plugin_in_browser_name" xml:space="preserve">
-    <value>In {0}</value>
-    <comment>Like "Search the web in {the browser name}"</comment>
-  </data>
   <data name="plugin_name" xml:space="preserve">
     <value>Winget</value>
   </data>
-  <data name="plugin_open" xml:space="preserve">
-    <value>Search the web in {0}</value>
+  <data name="plugin_description" xml:space="preserve">
+    <value>Search, install, upgrade and uninstall winget packages</value>
   </data>
-  <data name="plugin_result_name" xml:space="preserve">
-    <value>Install</value>
+  <data name="home_title" xml:space="preserve">
+    <value>Type to search winget packages</value>
   </data>
-  <data name="plugin_search_failed" xml:space="preserve">
-    <value>Failed to open {0}.</value>
+  <data name="home_subtitle" xml:space="preserve">
+    <value>For example: winget firefox</value>
   </data>
-  <data name="plugin_via_winget_cli" xml:space="preserve">
-    <value>via winget CLI</value>
+  <data name="upgrade_all_title" xml:space="preserve">
+    <value>Upgrade all winget packages</value>
   </data>
-  <data name="plugin_winget_cmd_upgrade_all" xml:space="preserve">
-    <value>update --all --source winget</value>
+  <data name="upgrade_all_subtitle" xml:space="preserve">
+    <value>Asks for administrator rights</value>
   </data>
-  <data name="plugin_winget_start_cmd" xml:space="preserve">
-    <value>winget </value>
+  <data name="searching_title" xml:space="preserve">
+    <value>Searching winget for "{0}"</value>
   </data>
-  <data name="plugin_winget_upgrade_all_text" xml:space="preserve">
-    <value>Upgrade all winget packages ({0})</value>
+  <data name="searching_subtitle" xml:space="preserve">
+    <value>The first search takes a little longer</value>
+  </data>
+  <data name="no_results_title" xml:space="preserve">
+    <value>No winget package found for "{0}"</value>
+  </data>
+  <data name="no_results_subtitle" xml:space="preserve">
+    <value>Try the name, the package ID or a tag</value>
+  </data>
+  <data name="error_title" xml:space="preserve">
+    <value>Winget is not answering</value>
+  </data>
+  <data name="error_subtitle" xml:space="preserve">
+    <value>Check that "winget search" works in a terminal, then search again. {0}</value>
+  </data>
+  <data name="result_available" xml:space="preserve">
+    <value>{0} | {1}</value>
+  </data>
+  <data name="result_installed" xml:space="preserve">
+    <value>{0} | {1} installed</value>
+  </data>
+  <data name="result_update" xml:space="preserve">
+    <value>{0} | {1} installed, {2} available</value>
+  </data>
+  <data name="context_interactive" xml:space="preserve">
+    <value>Install again with the installer window (Ctrl+I)</value>
+  </data>
+  <data name="context_upgrade" xml:space="preserve">
+    <value>Upgrade (Ctrl+U)</value>
+  </data>
+  <data name="context_uninstall" xml:space="preserve">
+    <value>Uninstall (Ctrl+D)</value>
+  </data>
+  <data name="option_silent" xml:space="preserve">
+    <value>Silent mode</value>
+  </data>
+  <data name="option_silent_description" xml:space="preserve">
+    <value>Runs winget in the background with --silent and accepts package and source agreements for you. Windows can still ask for administrator rights.</value>
+  </data>
+  <data name="done_title" xml:space="preserve">
+    <value>Winget finished: {0}</value>
+  </data>
+  <data name="failed_title" xml:space="preserve">
+    <value>Winget failed: {0}</value>
+  </data>
+  <data name="failed_text" xml:space="preserve">
+    <value>Exit code 0x{0:X8}. Turn off silent mode to see the details.</value>
+  </data>
+  <data name="start_failed_text" xml:space="preserve">
+    <value>Winget could not be started.</value>
   </data>
 </root>

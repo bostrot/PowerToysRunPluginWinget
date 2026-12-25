@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Community.PowerToys.Run.Plugin.Dependencies" Version="0.97.0" />
+    <PackageVersion Include="Microsoft.WindowsPackageManager.ComInterop" Version="1.29.380" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>
