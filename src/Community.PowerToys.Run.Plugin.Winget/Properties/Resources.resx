@@ -154,7 +154,7 @@
     <value>Check that "winget search" works in a terminal, then search again. {0}</value>
   </data>
   <data name="error_admin_subtitle" xml:space="preserve">
-    <value>PowerToys Run has administrator rights, and winget does not answer such programs. Start PowerToys without them.</value>
+    <value>PowerToys Run has administrator rights, and winget does not answer such programs. Start PowerToys without them. {0}</value>
   </data>
   <data name="result_available" xml:space="preserve">
     <value>{0} | {1}</value>
