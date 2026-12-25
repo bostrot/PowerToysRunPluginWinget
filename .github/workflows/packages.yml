@@ -1,41 +1,31 @@
-# Workflow that runs every day at 00:00 and checks for new packages
+# Keeps pkgs.json on the branch nightly-packages (GitHub Pages) up to date.
+# Only version 1.3.0 and older of the plugin download this list. Newer versions ask winget itself.
 name: Packages
 
-
-
-
 on:
-  push:
-    branches: [ main ]
   schedule:
     - cron: '40 0 * * *'
   workflow_dispatch:
 
-
-
-
-
+permissions:
+  contents: write
 
 jobs:
   check:
     runs-on: windows-latest
     steps:
-      # Checkout branch nightly-packages
       - name: Checkout branch nightly-packages
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           ref: nightly-packages
-      # Checkout winget-pkgs
       - name: Checkout winget-pkgs
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           repository: microsoft/winget-pkgs
           path: ./winget-pkgs
-      # Run the script
       - name: Run the script
         run: |
           ./updater.ps1
-      # Commit the changes
       - name: Commit the changes
         run: |
           git config --local user.email "eric@bostrot.com"
@@ -43,4 +33,3 @@ jobs:
           git add pkgs.json
           git commit -m "Update pkgs $((Get-Date).ToString(`"yyyy-MM-dd`"))"
           git push
-          

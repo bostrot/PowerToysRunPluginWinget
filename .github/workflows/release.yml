@@ -1,0 +1,32 @@
+# Push a tag like v1.4.0 to get a draft release with all files. A person reads and publishes it.
+name: Release
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Unit tests
+        run: dotnet test --project tests/UnitTests
+      - name: Pack and create the draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./scripts/pack.ps1
+          $files = Get-ChildItem dist -File
+          if (-not (Test-Path "dist/winget-powertoys-$($env:GITHUB_REF_NAME.TrimStart('v'))-setup.exe")) { throw 'The tag does not fit the version in plugin.json.' }
+          gh release create $env:GITHUB_REF_NAME $files.FullName --draft --verify-tag --title $env:GITHUB_REF_NAME --generate-notes
+          if ($LASTEXITCODE) { throw 'Could not create the draft.' }

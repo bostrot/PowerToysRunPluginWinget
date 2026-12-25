@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- .NET 10 plugins load in PowerToys 0.100 to 0.102 (.NET 10) and 0.103 or newer (.NET 11). -->
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <!-- Not newer than the WinRT files in the oldest supported PowerToys, because the plugin uses those. -->
+    <WindowsSdkPackageVersion>10.0.26100.57</WindowsSdkPackageVersion>
+    <Platforms>x64;ARM64</Platforms>
+    <PlatformTarget>$(Platform)</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <!-- Only the .NET side of the winget interface comes from ComInterop, the engine comes from InProcCom. -->
+    <MicrosoftManagementDeployment-FactoryLinkage>none</MicrosoftManagementDeployment-FactoryLinkage>
+    <MicrosoftManagementDeployment-OutputWinMD>false</MicrosoftManagementDeployment-OutputWinMD>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsPackageManager.ComInterop" />
+    <!-- NU1701: the package only has native DLLs but claims to be for .NET Framework (microsoft/winget-cli#4846). -->
+    <PackageReference Include="Microsoft.WindowsPackageManager.InProcCom" NoWarn="NU1701" ExcludeAssets="all" GeneratePathProperty="true" />
+    <!-- Only for compiling. At runtime the plugin uses the DLLs of the installed PowerToys. -->
+    <PackageReference Include="Community.PowerToys.Run.Plugin.Dependencies" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <PowerToysLibs>$(PkgCommunity_PowerToys_Run_Plugin_Dependencies)/runtimes/win-$(Platform.ToLowerInvariant())/lib/net9.0/</PowerToysLibs>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="PowerToys.Common.UI" HintPath="$(PowerToysLibs)PowerToys.Common.UI.dll" Private="false" />
+    <Reference Include="PowerToys.ManagedCommon" HintPath="$(PowerToysLibs)PowerToys.ManagedCommon.dll" Private="false" />
+    <Reference Include="PowerToys.Settings.UI.Lib" HintPath="$(PowerToysLibs)PowerToys.Settings.UI.Lib.dll" Private="false" />
+    <Reference Include="Wox.Plugin" HintPath="$(PowerToysLibs)Wox.Plugin.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(PkgMicrosoft_WindowsPackageManager_InProcCom)/runtimes/win-$(Platform.ToLowerInvariant())/native/*.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgMicrosoft_WindowsPackageManager_InProcCom)/NOTICE.txt" Visible="false" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="plugin.json;Images\*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- PowerToys brings Microsoft.Windows.SDK.NET.dll and WinRT.Runtime.dll. A second copy in one process does not work. -->
+  <Target Name="UseWinRTOfPowerToys" AfterTargets="ResolveRuntimePackAssets">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(RuntimePackAsset)" />
+      <RuntimePackAsset Remove="@(RuntimePackAsset)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

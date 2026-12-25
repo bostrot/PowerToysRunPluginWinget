@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">
+    <Platform>x64</Platform>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- PowerToys Run loads the plugin with the highest DLL version. scripts/pack.ps1 checks that plugin.json has the same one. -->
+    <Version>1.4.0</Version>
+    <Authors>bostrot</Authors>
+    <Company>bostrot</Company>
+    <Product>Winget plugin for PowerToys Run</Product>
+    <LangVersion>14</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

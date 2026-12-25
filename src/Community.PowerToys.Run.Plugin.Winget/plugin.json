@@ -4,10 +4,11 @@
   "IsGlobal": false,
   "Name": "Winget",
   "Author": "bostrot",
-  "Version": "1.0.0",
+  "Version": "1.4.0",
   "Language": "csharp",
   "Website": "https://github.com/bostrot/PowerToysRunPluginWinget",
   "ExecuteFileName": "Community.PowerToys.Run.Plugin.Winget.dll",
   "IcoPathDark": "Images\\Winget.dark.png",
-  "IcoPathLight": "Images\\Winget.light.png"
+  "IcoPathLight": "Images\\Winget.light.png",
+  "DynamicLoading": true
 }
