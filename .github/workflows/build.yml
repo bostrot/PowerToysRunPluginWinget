@@ -76,7 +76,9 @@ jobs:
           $zip = Get-Item "dist/*-${{ matrix.platform }}.zip"
           Expand-Archive $zip plugins
           winget --version
-          dotnet run --project tests/LoadCheck -c Release -p:Platform=${{ matrix.platform }} -- "$env:LOCALAPPDATA\PowerToys" plugins --search
+          dotnet build tests/LoadCheck -c Release -p:Platform=${{ matrix.platform }} -o loadcheck
+          if ($LASTEXITCODE) { exit 1 }
+          ./scripts/run-as-user.ps1 "$PWD/loadcheck/LoadCheck.exe" "`"$env:LOCALAPPDATA\PowerToys`" `"$PWD\plugins`" --search"
       - name: Install with the script (Windows PowerShell)
         shell: powershell
         run: |

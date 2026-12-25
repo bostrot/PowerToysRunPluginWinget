@@ -49,6 +49,7 @@ namespace LoadCheck
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void Check(string powerToys, string plugins, bool search)
         {
+            Console.WriteLine($"Administrator rights: {Environment.IsPrivilegedProcess}");
             Console.WriteLine($"PowerToys: {FileVersionInfo.GetVersionInfo(Path.Combine(powerToys, "Wox.Plugin.dll")).FileVersion}");
 
             Assembly launcher = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(powerToys, "PowerToys.PowerLauncher.dll"));

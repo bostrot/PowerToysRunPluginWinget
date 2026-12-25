@@ -92,7 +92,7 @@ namespace Community.PowerToys.Run.Plugin.Winget
             if (outcome.State == SearchState.Failed)
             {
                 Log.Warn($"winget search failed: {outcome.Error}", GetType());
-                return [Message(Resources.error_title, Format(Resources.error_subtitle, outcome.Error))];
+                return [Message(Resources.error_title, Environment.IsPrivilegedProcess ? Resources.error_admin_subtitle : Format(Resources.error_subtitle, outcome.Error))];
             }
 
             return outcome.State == SearchState.Outdated ? [] : PackageResults(text, outcome.Packages);
