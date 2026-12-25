@@ -53,6 +53,16 @@ namespace Community.PowerToys.Run.Plugin.Winget.UnitTests
         }
 
         [Fact]
+        public void TranslationsWithTheSameShortNameComeLater()
+        {
+            Assert.Equal("Mozilla.Firefox", First(
+                "firefox",
+                P("Mozilla.Firefox.af", "Mozilla Firefox (af)") with { MonikerMatch = true },
+                P("Mozilla.Firefox.Beta.MSIX", "Firefox Beta (MSIX)"),
+                P("Mozilla.Firefox", "Mozilla Firefox (en-US)") with { MonikerMatch = true }));
+        }
+
+        [Fact]
         public void PublisherInTheNameDoesNotHide()
         {
             Assert.Equal("Microsoft.VisualStudioCode", First(

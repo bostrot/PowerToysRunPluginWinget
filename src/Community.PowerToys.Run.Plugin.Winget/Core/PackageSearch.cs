@@ -109,7 +109,7 @@ namespace Community.PowerToys.Run.Plugin.Winget.Core
                 int generation = Volatile.Read(ref _generation);
                 try
                 {
-                    IReadOnlyList<WingetPackage> packages = SearchRanking.Rank(text, _catalog.Search(text));
+                    IReadOnlyList<WingetPackage> packages = _catalog.AddVersions(SearchRanking.Rank(text, _catalog.Search(text)));
                     if (generation == Volatile.Read(ref _generation))
                     {
                         Volatile.Write(ref _cached, new Cached(text, packages, Environment.TickCount64));

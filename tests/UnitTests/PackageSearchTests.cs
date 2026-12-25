@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Community.PowerToys.Run.Plugin.Winget.Core;
@@ -17,7 +18,7 @@ namespace Community.PowerToys.Run.Plugin.Winget.UnitTests
             var search = new PackageSearch(catalog, Long);
 
             Assert.False(search.TryGetCached("bat", out _));
-            Assert.Equal("sharkdp.bat", search.Search("bat").Packages[0].Id);
+            Assert.Equal(new WingetPackage("sharkdp.bat", "bat", "2"), search.Search("bat").Packages[0]);
             Assert.Equal(SearchState.Done, search.Search("BAT").State);
             Assert.True(search.TryGetCached("bat", out _));
             Assert.Equal(["bat"], catalog.Searches);
@@ -97,6 +98,8 @@ namespace Community.PowerToys.Run.Plugin.Winget.UnitTests
                 Searches.Add(text);
                 return answer(text);
             }
+
+            public IReadOnlyList<WingetPackage> AddVersions(IReadOnlyList<WingetPackage> packages) => [.. packages.Select(p => p with { Version = "2" })];
 
             public void Reset()
             {

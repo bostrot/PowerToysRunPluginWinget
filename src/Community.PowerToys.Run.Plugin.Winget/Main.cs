@@ -167,7 +167,7 @@ namespace Community.PowerToys.Run.Plugin.Winget
         {
             if (!package.IsInstalled)
             {
-                return Format(Resources.result_available, package.Id, package.Version);
+                return package.Version == null ? package.Id : Format(Resources.result_available, package.Id, package.Version);
             }
 
             return package.UpdateAvailable

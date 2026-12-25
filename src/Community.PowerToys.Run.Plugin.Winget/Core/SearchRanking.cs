@@ -41,7 +41,8 @@ namespace Community.PowerToys.Run.Plugin.Winget.Core
 
             if (package.MonikerMatch)
             {
-                best = Math.Max(best, 850);
+                // All translations of Firefox share the short name "firefox", so the name and the ID still count.
+                best = Math.Max(best, 550) + 100;
             }
 
             if (best == 0)

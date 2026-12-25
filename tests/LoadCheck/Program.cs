@@ -18,6 +18,9 @@ namespace LoadCheck
     /// </summary>
     internal static class Program
     {
+        /// <summary>GitHub installs it on every runner.</summary>
+        private const string InstalledPackage = "Git.Git";
+
         private static readonly (string Search, string First)[] Searches =
         [
             ("bat", "sharkdp.bat"),
@@ -26,6 +29,7 @@ namespace LoadCheck
             ("discord", "Discord.Discord"),
             ("vlc", "VideoLAN.VLC"),
             ("vscode", "Microsoft.VisualStudioCode"),
+            ("git.git", InstalledPackage),
         ];
 
         private static int _failures;
@@ -104,7 +108,9 @@ namespace LoadCheck
                 Console.WriteLine($"       {result.Title} | {result.SubTitle}");
             }
 
-            Expect(results.Count > 0 && ((IContextMenu)plugin).LoadContextMenus(results[0]).Count > 0, $"\"{text}\" has a context menu");
+            // Without an installed version there is only "install again", with one there is also "uninstall".
+            int entries = results.Count > 0 ? ((IContextMenu)plugin).LoadContextMenus(results[0]).Count : 0;
+            Expect(first == InstalledPackage ? entries >= 2 : entries >= 1, $"\"{text}\" has a context menu ({entries})");
         }
 
         private static void Expect(bool ok, string what)

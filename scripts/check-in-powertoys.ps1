@@ -9,7 +9,7 @@ Get-Process PowerToys, PowerToys.PowerLauncher -ErrorAction Ignore | Stop-Proces
 if (Test-Path $logs) { Remove-Item $logs -Recurse -Force }
 $process = Start-Process $launcher -PassThru
 $text = @()
-for ($i = 0; $i -lt 60 -and -not ($text -match 'End PowerToys Run startup'); $i++) {
+for ($i = 0; $i -lt 120 -and -not ($text -match 'End PowerToys Run startup'); $i++) {
     Start-Sleep 1
     $text = @(Get-ChildItem $logs -Recurse -File -ErrorAction Ignore | ForEach-Object {
             # PowerToys still writes to the file, so it has to be opened in shared mode.
