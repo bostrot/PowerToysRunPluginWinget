@@ -83,7 +83,7 @@ namespace LoadCheck
             Expect(((ISettingProvider)pair.Plugin).AdditionalOptions.Any(), "Settings are there");
             Expect(pair.Plugin.Query(new Query("winget", "winget")).Count == 2, "Empty search shows the start page");
             var watch = Stopwatch.StartNew();
-            Expect(pair.Plugin.Query(new Query("winget firefox", "winget")).Count == 1 && watch.ElapsedMilliseconds < 200, $"Typing is not blocked ({watch.ElapsedMilliseconds} ms)");
+            Expect(pair.Plugin.Query(new Query("winget firefox", "winget")).Count == 0 && watch.ElapsedMilliseconds < 200, $"Typing is not blocked and shows no line before the hits ({watch.ElapsedMilliseconds} ms)");
 
             if (search)
             {
@@ -107,6 +107,10 @@ namespace LoadCheck
             {
                 Console.WriteLine($"       {result.Title} | {result.SubTitle}");
             }
+
+            // PowerToys Run selects the first hit only if one of the two parts answers, not both.
+            var again = new Query("winget " + text, "winget");
+            Expect(plugin.Query(again).Count == results.Count && slow.Query(again, true).Count == 0, $"\"{text}\" again is answered at once and only once");
 
             // Without an installed version there is only "install again", with one there is also "uninstall".
             int entries = results.Count > 0 ? ((IContextMenu)plugin).LoadContextMenus(results[0]).Count : 0;

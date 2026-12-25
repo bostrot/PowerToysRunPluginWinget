@@ -135,12 +135,6 @@
   <data name="upgrade_all_subtitle" xml:space="preserve">
     <value>Asks for administrator rights</value>
   </data>
-  <data name="searching_title" xml:space="preserve">
-    <value>Searching winget for "{0}"</value>
-  </data>
-  <data name="searching_subtitle" xml:space="preserve">
-    <value>The first search takes a little longer</value>
-  </data>
   <data name="no_results_title" xml:space="preserve">
     <value>No winget package found for "{0}"</value>
   </data>

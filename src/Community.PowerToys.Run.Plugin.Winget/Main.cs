@@ -30,6 +30,7 @@ namespace Community.PowerToys.Run.Plugin.Winget
         private readonly PackageSearch _search = new(new WingetCatalog(), TimeSpan.FromSeconds(30));
         private PluginInitContext _context;
         private string _iconPath;
+        private Query _answered;
         private bool _silent;
         private bool _disposed;
 
@@ -59,7 +60,10 @@ namespace Community.PowerToys.Run.Plugin.Winget
             UpdateIconPath(_context.API.GetCurrentTheme());
         }
 
-        /// <summary>The quick part, runs on every key press.</summary>
+        /// <summary>
+        /// The quick part, runs on every key press. It must return nothing while the search still runs:
+        /// PowerToys Run only selects the first hit of the slow part when the quick part had no results.
+        /// </summary>
         public List<Result> Query(Query query)
         {
             string text = query?.Search?.Trim() ?? string.Empty;
@@ -74,16 +78,22 @@ namespace Community.PowerToys.Run.Plugin.Winget
                 return HomeResults();
             }
 
-            return _search.TryGetCached(text, out IReadOnlyList<WingetPackage> packages)
-                ? PackageResults(text, packages)
-                : [Message(Format(Resources.searching_title, text), Resources.searching_subtitle)];
+            if (!_search.TryGetCached(text, out IReadOnlyList<WingetPackage> packages))
+            {
+                return [];
+            }
+
+            _answered = query;
+            return PackageResults(text, packages);
         }
 
         /// <summary>The slow part, runs in the background after the typing stops.</summary>
         public List<Result> Query(Query query, bool delayedExecution)
         {
             string text = query?.Search?.Trim() ?? string.Empty;
-            if (!delayedExecution || text.Length < MinSearchLength)
+
+            // PowerToys Run passes the same object to both parts. Answering twice would replace the selected line.
+            if (!delayedExecution || text.Length < MinSearchLength || ReferenceEquals(query, _answered))
             {
                 return [];
             }

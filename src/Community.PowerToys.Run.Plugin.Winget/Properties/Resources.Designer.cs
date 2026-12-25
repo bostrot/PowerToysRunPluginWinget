@@ -25,10 +25,6 @@ namespace Community.PowerToys.Run.Plugin.Winget.Properties {
 
         public static string upgrade_all_subtitle => Manager.GetString("upgrade_all_subtitle", Culture);
 
-        public static string searching_title => Manager.GetString("searching_title", Culture);
-
-        public static string searching_subtitle => Manager.GetString("searching_subtitle", Culture);
-
         public static string no_results_title => Manager.GetString("no_results_title", Culture);
 
         public static string no_results_subtitle => Manager.GetString("no_results_subtitle", Culture);
