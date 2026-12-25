@@ -1,0 +1,95 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Check the format
+        run: dotnet format Winget.slnx --verify-no-changes
+      - name: Unit tests
+        run: dotnet test --project tests/UnitTests
+      - name: Pack
+        shell: pwsh
+        run: ./scripts/pack.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: |
+            dist/*.zip
+            dist/*.exe
+            dist/checksums.txt
+          if-no-files-found: error
+
+  # Uses the DLLs of real PowerToys releases, so a change in PowerToys shows up here and not at the user.
+  load-check:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, platform: x64, powertoys: latest }
+          - { runner: windows-latest, platform: x64, powertoys: v0.100.2 }
+          - { runner: windows-11-arm, platform: ARM64, powertoys: latest }
+    name: PowerToys ${{ matrix.powertoys }} (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: dist
+      - name: Install PowerToys
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/get-powertoys.ps1 -Tag ${{ matrix.powertoys }}
+      - name: Load the plugin and search
+        shell: pwsh
+        run: |
+          $zip = Get-Item "dist/*-${{ matrix.platform }}.zip"
+          Expand-Archive $zip plugins
+          winget --version
+          dotnet run --project tests/LoadCheck -c Release -p:Platform=${{ matrix.platform }} -- "$env:LOCALAPPDATA\PowerToys" plugins --search
+      - name: Install with the script (Windows PowerShell)
+        shell: powershell
+        run: |
+          .\installer.ps1 -Zip (Get-Item "dist\*-${{ matrix.platform }}.zip").FullName
+          .\scripts\check-in-powertoys.ps1
+      - name: Install, update and remove with the setup
+        shell: pwsh
+        run: |
+          $plugin = "$env:LOCALAPPDATA\Microsoft\PowerToys\PowerToys Run\Plugins\Winget"
+          $setup = Get-Item dist/*-setup.exe
+          Set-Content "$plugin\old-file.txt" old
+          $run = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($run.ExitCode -or -not (Test-Path "$plugin\plugin.json") -or (Test-Path "$plugin\old-file.txt")) { throw "Setup failed ($($run.ExitCode))." }
+          ./scripts/check-in-powertoys.ps1
+          Start-Process "$env:LOCALAPPDATA\Programs\WingetPowerToysRunPlugin\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          if (Test-Path "$plugin\plugin.json") { throw 'The uninstaller left the plugin behind.' }
