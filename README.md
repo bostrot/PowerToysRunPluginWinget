@@ -70,6 +70,9 @@ dotnet test --project tests/UnitTests   # needs the .NET 10 or 11 runtime, also 
 
 To release, set the same version in `Directory.Build.props` and `plugin.json` and push a tag such as `v1.4.0`. This creates a draft release with all files.
 
+## Chat
+Questions or ideas? Join the Matrix room for all bostrot projects: [#bostrot:matrix.aachen.dev](https://matrix.to/#/#bostrot:matrix.aachen.dev). Please report bugs as issues.
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
